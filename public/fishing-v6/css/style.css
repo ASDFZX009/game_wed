@@ -194,7 +194,7 @@ button{font-family:inherit}
 #msgBtns .btn{position:relative}
 
 /* ---------- title ---------- */
-#title{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(6,4,10,.55),rgba(6,4,10,.2) 40%,rgba(6,4,10,.7))}
+#title{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(40,110,190,.22),rgba(255,255,255,0) 40%,rgba(30,90,160,.35))}
 #title.on{display:flex}
 .logo{text-align:center;margin-bottom:26px;animation:logo 3s ease-in-out infinite}
 @keyframes logo{50%{transform:translateY(-6px)}}
@@ -327,3 +327,6 @@ button{font-family:inherit}
 .qans .ans{background:#3a8cc0;box-shadow:0 0 0 2px #1c4468,inset 0 3px 0 #6cb8e4,inset 0 -4px 0 #2a6a98,0 4px 0 2px #1c4468;color:#fff}
 .toast.big{background:#fff6dc;color:#7a3a10;text-shadow:none}
 .toast.good{color:#1f7a2e}.toast.bad{color:#b02a1a}.toast.gold{color:#a85c00}
+#zoneTitle,#hint{text-shadow:2px 2px 0 #5a2e10,-1px -1px 0 #5a2e10,1px -1px 0 #5a2e10,-1px 1px 0 #5a2e10;color:#fff6dc}
+#zoneTitle small{color:#ffe9b8}
+#hint .key{color:#ffe070}

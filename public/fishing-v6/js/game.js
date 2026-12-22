@@ -32,7 +32,10 @@ function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ coins:st.c
 function load(){ try{ const raw=localStorage.getItem(SAVE_KEY); if(!raw) return false; const s=JSON.parse(raw);
   st.coins=s.coins|0; Object.assign(st.upg,s.upg||{}); st.skins=Object.assign(newSkins(),s.skins||{}); st.ended=!!s.ended; Object.assign(st.stats,s.stats||{}); st.stats.dex=st.stats.dex||{}; st.casts=s.casts||0;
   st.inv=new I.Inventory(); st.inv.setLevel(st.upg.storage);
-  (s.pieces||[]).forEach(p=>{ if(D.FISH_BY_ID[p.f] && st.inv.canPlace(p,p.gx,p.gy,p.rot)) st.inv.add(p); });
+  (s.pieces||[]).forEach(p=>{ const def=D.FISH_BY_ID[p.f]; if(!def) return; p.rot=(p.rot|0)%4;
+    if(st.inv.canPlace(p,p.gx,p.gy,p.rot)) st.inv.add(p);
+    else if(st.inv.autoPlace(p)) {}                                  // รูปทรงปลาเปลี่ยน/เซฟเก่า: หาที่ใหม่ให้
+    else if(!def.item){ st.coins+=p.v|0; } });                       // ไม่มีที่เลย: ขายให้แทน ไม่ให้ปลาหาย
   st.hp=maxHp(); return true; }catch(e){ return false; } }
 function hasSave(){ try{ return !!localStorage.getItem(SAVE_KEY); }catch(e){ return false; } }
 
@@ -196,7 +199,7 @@ function setSceneClass(){ hideTip(); stage.classList.remove('scene-dock','scene-
 function transition(mid,dur){ st.trans={t:0,dur:dur||0.45,mid,phase:'out'}; }
 function goDock(reason){
   st.scene='dock'; st.theme='dock'; st.evac=null; setEvacBtn(); st.fishing=null; st.event=null; st.rodAng=-1.35; st.rodBend=0; S.waveAmp=1; A.setStorm(false);
-  if(st.pending){ if(!st.inv.autoPlace(st.pending)) toast('ปลาที่ยังไม่ได้เก็บหลุดหายไป','bad'); st.pending=null; }
+  if(st.pending){ if(!st.inv.autoPlace(st.pending)){ const v=st.pending.v; st.coins+=v; st.stats.earned+=v; toast(`กระเป๋าเต็ม ขายปลาที่ถืออยู่ให้เลย +${v} G`,'gold'); } st.pending=null; }
   st.hp=maxHp(); setSceneClass(); $('eventBanner').classList.remove('on'); refreshDock(); save();
   if(reason==='extract'){ toast('กลับถึงท่าเรือ — HP เต็มแล้ว','good'); if(st.inv.fish().length) sellAll(); }
 }
@@ -369,7 +372,7 @@ function startEvent(){ const z=D.ZONES[st.zoneIdx]; const pool=D.EVENTS.filter(e
 function endEvent(cured){ const e=st.event; if(!e) return; st.event=null; $('eventBanner').classList.remove('on');
   const z=D.ZONES[st.zoneIdx]; st.nextEvent=rand(z.ev[0],z.ev[1]);
   if(e.id==='storm' && z.theme!=='storm'){ S.waveAmp=1; A.setStorm(false); }
-  if(!cured){ if(e.def.hit){ hurt(e.def.hit*z.dmg); toast(e.id==='shark'?'ฉลามงับเรือ!':'หนวดปีศาจฟาดเรือ!','bad'); } else toast(e.id==='storm'?'ฝนหยุดแล้ว':(e.id==='gas'?'ละอองฝุ่นจางไป':e.id==='rad'?'แดดอ่อนลงแล้ว':'ฝูงแมงกะพรุนว่ายจากไป')); }
+  if(!cured){ if(e.def.hit){ hurt(e.def.hit*z.dmg); toast(e.id==='shark'?'ฉลามงับเรือ!':'หนวดหมึกยักษ์ฟาดเรือ!','bad'); } else toast(e.id==='storm'?'ฝนหยุดแล้ว':(e.id==='gas'?'ละอองฝุ่นจางไป':e.id==='rad'?'แดดอ่อนลงแล้ว':'ฝูงแมงกะพรุนว่ายจากไป')); }
   markNeeded(); }
 function hurt(n){ st.hp-=n; st.redFlash=0.55; st.shake=4; A.sfx('hurt'); vib(150); floatText('-'+Math.round(n),75,248,'#ff6a5a'); }
 function updateSea(dt,t){
